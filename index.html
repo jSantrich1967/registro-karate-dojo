@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Registro Karate — Gestión federativa</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#f1f5f9;color:#1e293b}
+.app{display:flex;min-height:100vh}
+.sidebar{width:260px;flex:0 0 260px;background:#14532d;color:#fff;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;z-index:40}
+.brand{padding:20px 18px 14px;border-bottom:1px solid rgba(255,255,255,.15)}
+.brand .logo{font-size:34px;line-height:1}
+.brand h1{font-size:20px;margin:8px 0 2px}
+.brand p{margin:0;color:#bbf7d0;font-size:13px}
+.nav{padding:12px 10px;flex:1;overflow:auto}
+.nav button{display:block;width:100%;text-align:left;padding:11px 12px;margin:2px 0;background:transparent;border:0;border-radius:8px;color:#dcfce7;font-size:15px;cursor:pointer}
+.nav button:hover{background:#166534}
+.nav button.active{background:#15803d;color:#fff;font-weight:600}
+.side-foot{padding:14px 18px;font-size:12px;color:#bbf7d0;border-top:1px solid rgba(255,255,255,.15)}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{background:#fff;border-bottom:1px solid #e2e8f0;padding:14px 20px;display:flex;align-items:center;gap:12px;justify-content:space-between;position:sticky;top:0;z-index:20}
+.topbar h2{margin:0;font-size:20px}
+.menu-btn{display:none;background:#14532d;color:#fff;border:0;border-radius:8px;padding:8px 12px;font-size:18px;cursor:pointer}
+.content{padding:20px;max-width:1100px;width:100%;margin:0 auto}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:14px 0}
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:16px}
+.card h3{margin:0 0 6px;font-size:14px;color:#64748b;font-weight:600}
+.card .num{font-size:28px;font-weight:700;color:#14532d}
+.panel{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:16px;margin:14px 0}
+.panel h3{margin:0 0 10px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.btn{background:#15803d;color:#fff;border:0;border-radius:8px;padding:10px 14px;font-size:14px;cursor:pointer}
+.btn:hover{background:#166534}
+.btn.sec{background:#fff;color:#14532d;border:1px solid #cbd5e1}
+.btn.sec:hover{background:#f0fdf4}
+.btn.danger{background:#b91c1c}
+.btn.danger:hover{background:#991b1b}
+.btn.small{padding:6px 10px;font-size:13px}
+input,select,textarea{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;background:#fff}
+input:focus,select:focus{outline:2px solid #86efac;border-color:#15803d}
+label{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
+.search{flex:1;min-width:200px}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.filters select{width:auto;min-width:160px}
+.table-wrap{overflow-x:auto;background:#fff;border:1px solid #e2e8f0;border-radius:12px}
+table{width:100%;border-collapse:collapse;min-width:640px}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid #e2e8f0;font-size:14px}
+th{background:#f8fafc;color:#475569}
+tr:last-child td{border-bottom:0}
+.vacio{color:#64748b;padding:18px 4px}
+.aviso{display:none;background:#fef3c7;border:1px solid #f59e0b;color:#92400e;border-radius:8px;padding:10px 12px;margin:0 0 12px}
+.aviso.show{display:block}
+.ok{background:#dcfce7;border-color:#22c55e;color:#14532d}
+.badge{display:inline-block;padding:3px 8px;border-radius:999px;font-size:12px;font-weight:600;background:#dcfce7;color:#14532d;cursor:default}
+.badge.inactivo{background:#fee2e2;color:#991b1b}
+.badge.click{cursor:pointer}
+.muted{color:#64748b;font-size:14px}
+.danger-zone{border:1px solid #fecaca;background:#fef2f2;border-radius:12px;padding:16px;margin:14px 0}
+.danger-zone h3{color:#991b1b;margin-top:0}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:100}
+.modal-card{background:#fff;border-radius:12px;padding:20px;width:min(540px,94vw);max-height:90vh;overflow:auto}
+.modal-card h3{margin-top:0}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:860px){
+  .sidebar{position:fixed;left:0;top:0;transform:translateX(-105%);transition:transform .2s}
+  .sidebar.open{transform:none;box-shadow:0 0 40px rgba(0,0,0,.4)}
+  .menu-btn{display:inline-block}
+  .content{padding:14px}
+  .grid2{grid-template-columns:1fr}
+  .filters select{width:100%}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">空</div>
+      <h1>Registro Karate</h1>
+      <p>Gestión federativa</p>
+    </div>
+    <nav class="nav" id="nav"></nav>
+    <div class="side-foot">Registros guardados en este navegador</div>
+  </aside>
+  <div class="main">
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:10px">
+        <button class="menu-btn" type="button" onclick="toggleMenu()" aria-label="Menú">☰</button>
+        <h2 id="page-title">Resumen</h2>
+      </div>
+      <button class="btn" type="button" onclick="exportarRespaldo()">Descargar respaldo</button>
+    </div>
+    <div class="content">
+      <div class="aviso" id="aviso" role="status"></div>
+      <main id="contenido"></main>
+    </div>
+  </div>
+</div>
+<div id="modal-root"></div>
+<input type="file" id="input-csv" accept=".csv,text/csv" style="display:none">
+<input type="file" id="input-json" accept=".json,application/json" style="display:none">
+<script>
+"use strict";
+var LS_KEY = "registroKarateV1";
+var GRADOS = ["Blanco","Celeste","Amarillo","Naranja","Verde","Azul","Marrón","Negro"];
+var SECCIONES = [
+  ["resumen","Resumen"],["dojos","Dojos"],["alumnos","Alumnos"],
+  ["examenes","Exámenes"],["afiliaciones","Afiliaciones"],
+  ["competencias","Competencias"],["datos","Datos y ajustes"]
+];
+function estadoInicial(){ return {dojos:[],alumnos:[],examenes:[],afiliaciones:[],competencias:[],siglas:"FED"}; }
+function cargar(){
+  try{
+    var raw = localStorage.getItem(LS_KEY);
+    if(!raw) return estadoInicial();
+    var d = JSON.parse(raw);
+    var base = estadoInicial();
+    if(d && typeof d === "object"){
+      if(Array.isArray(d.dojos)) base.dojos = d.dojos;
+      if(Array.isArray(d.alumnos)) base.alumnos = d.alumnos;
+      if(Array.isArray(d.examenes)) base.examenes = d.examenes;
+      if(Array.isArray(d.afiliaciones)) base.afiliaciones = d.afiliaciones;
+      if(Array.isArray(d.competencias)) base.competencias = d.competencias;
+      if(typeof d.siglas === "string" && d.siglas.trim()) base.siglas = d.siglas.trim();
+    }
+    return base;
+  }catch(e){ return estadoInicial(); }
+}
+var state = cargar();
+var seccion = "resumen";
+var filtros = {dojoBusqueda:"",dojoEstado:"",alumnoBusqueda:"",alumnoDojo:"",alumnoEstado:"",alumnoGrado:"",afiliacionBusqueda:"",afiliacionEstado:"",afiliacionAnio:"",compModalidad:"",compResultado:""};
+function guardar(){ localStorage.setItem(LS_KEY, JSON.stringify(state)); }
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"); }
+function hoyISO(){ var d=new Date(); var m=String(d.getMonth()+1).padStart(2,"0"); var day=String(d.getDate()).padStart(2,"0"); return d.getFullYear()+"-"+m+"-"+day; }
+function fmtFecha(f){ if(!f) return "—"; var p=String(f).split("-"); if(p.length!==3) return esc(f); return p[2]+"/"+p[1]+"/"+p[0]; }
+function enProximos30(f){ if(!f) return false; var hoy=hoyISO(); var lim=new Date(); lim.setDate(lim.getDate()+30); var limISO=lim.getFullYear()+"-"+String(lim.getMonth()+1).padStart(2,"0")+"-"+String(lim.getDate()).padStart(2,"0"); return f>=hoy && f<=limISO; }
+function descargar(nombre, contenido, tipo){
+  var blob = new Blob([contenido], {type: tipo || "application/octet-stream"});
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = nombre;
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+var avisoTimer = null;
+function aviso(msg, ok){
+  var el = document.getElementById("aviso");
+  el.textContent = msg; el.className = "aviso show" + (ok ? " ok" : "");
+  if(avisoTimer) clearTimeout(avisoTimer);
+  avisoTimer = setTimeout(function(){ el.className = "aviso"; el.textContent=""; }, 6000);
+}
+function toggleMenu(){ document.getElementById("sidebar").classList.toggle("open"); }
+function ir(s){ seccion = s; document.getElementById("sidebar").classList.remove("open"); render(); window.scrollTo(0,0); }
+function dojoPorId(id){ return state.dojos.find(function(d){return d.id===id;}) || null; }
+function dojoPorAfiliacion(af){ return state.dojos.find(function(d){return d.afiliacion===af;}) || null; }
+function alumnoPorId(id){ return state.alumnos.find(function(a){return a.id===id;}) || null; }
+function nombreDojo(id, af){
+  var d = id ? dojoPorId(id) : null; if(d) return d.nombre;
+  if(af){ var d2 = dojoPorAfiliacion(af); if(d2) return d2.nombre; return af; }
+  return "—";
+}
+function afiliacionDojo(id, af){ var d = id ? dojoPorId(id) : null; if(d) return d.afiliacion; return af || "—"; }
+function nombreAlumno(id){ var a = alumnoPorId(id); return a ? a.nombre : "—"; }
+function cerrarModal(){ document.getElementById("modal-root").innerHTML = ""; }
+function mostrarModal(html){
+  document.getElementById("modal-root").innerHTML =
+    '<div class="overlay" onclick="if(event.target===this) cerrarModal()"><div class="modal-card">' + html + "</div></div>";
+}
+
+/* ---------- VISTAS ---------- */
+function proximosExamenes(){
+  return state.examenes.filter(function(e){ return enProximos30(e.fecha); })
+    .slice().sort(function(a,b){ return a.fecha < b.fecha ? -1 : 1; });
+}
+function renovacionesPorVencer(){
+  return state.afiliaciones.filter(function(a){ return enProximos30(a.vencimiento); });
+}
+function vistaResumen(){
+  var prox = proximosExamenes();
+  var renov = renovacionesPorVencer();
+  var panel = "";
+  if(!prox.length){
+    panel = '<p class="vacio">No hay exámenes en los próximos 30 días.</p>';
+  } else {
+    panel = '<div class="table-wrap"><table><thead><tr><th>Alumno</th><th>Grado</th><th>Fecha</th><th>Dojo</th><th>Estado</th></tr></thead><tbody>' +
+      prox.map(function(e){ return "<tr><td>"+esc(nombreAlumno(e.alumnoId))+"</td><td>"+esc(e.grado)+"</td><td>"+fmtFecha(e.fecha)+"</td><td>"+esc(nombreDojo(e.dojoId))+"</td><td>"+esc(e.estado)+"</td></tr>"; }).join("") +
+      "</tbody></table></div>";
+  }
+  return '' +
+  '<div class="cards">' +
+    '<div class="card"><h3>Dojos</h3><div class="num">'+state.dojos.length+'</div></div>' +
+    '<div class="card"><h3>Alumnos</h3><div class="num">'+state.alumnos.length+'</div></div>' +
+    '<div class="card"><h3>Exámenes</h3><div class="num">'+state.examenes.length+'</div></div>' +
+    '<div class="card"><h3>Afiliaciones</h3><div class="num">'+state.afiliaciones.length+'</div></div>' +
+    '<div class="card"><h3>Competencias</h3><div class="num">'+state.competencias.length+'</div></div>' +
+    '<div class="card"><h3>Próximos exámenes</h3><div class="num">'+prox.length+'</div></div>' +
+    '<div class="card"><h3>Renovaciones por vencer</h3><div class="num">'+renov.length+'</div></div>' +
+  '</div>' +
+  '<div class="row">' +
+    '<button class="btn" type="button" onclick="ir(\'dojos\')">Ver dojos</button>' +
+    '<button class="btn" type="button" onclick="abrirAlumno()">Registrar alumno</button>' +
+    '<button class="btn" type="button" onclick="abrirExamen()">Registrar examen</button>' +
+    '<button class="btn" type="button" onclick="ir(\'competencias\')">Ver competencias</button>' +
+  '</div>' +
+  '<div class="panel"><h3>Próximos exámenes (30 días)</h3>' + panel + '</div>' +
+  '<div class="panel"><h3>Accesos rápidos</h3><div class="row">' +
+    '<button class="btn sec" type="button" onclick="ir(\'dojos\')">Dojos</button>' +
+    '<button class="btn sec" type="button" onclick="ir(\'alumnos\')">Alumnos</button>' +
+    '<button class="btn sec" type="button" onclick="ir(\'examenes\')">Exámenes</button>' +
+    '<button class="btn sec" type="button" onclick="ir(\'afiliaciones\')">Afiliaciones</button>' +
+    '<button class="btn sec" type="button" onclick="ir(\'competencias\')">Competencias</button>' +
+    '<button class="btn sec" type="button" onclick="ir(\'datos\')">Datos y ajustes</button>' +
+  '</div></div>';
+}
+function listaDojosHTML(){
+  var q = filtros.dojoBusqueda.trim().toLowerCase();
+  var list = state.dojos.filter(function(d){
+    if(filtros.dojoEstado && d.estado !== filtros.dojoEstado) return false;
+    if(q && (d.nombre+" "+d.sensei).toLowerCase().indexOf(q) === -1) return false;
+    return true;
+  });
+  if(!list.length) return '<p class="vacio">No hay dojos registrados todavía.</p>';
+  return '<div class="table-wrap"><table><thead><tr><th>Nombre</th><th>Afiliación</th><th>Sensei</th><th>Ciudad</th><th>Estado</th><th></th></tr></thead><tbody>' +
+    list.map(function(d){ return "<tr><td>"+esc(d.nombre)+"</td><td>"+esc(d.afiliacion)+"</td><td>"+esc(d.sensei)+"</td><td>"+esc(d.ciudad)+"</td><td>"+esc(d.estado)+"</td><td><button class=\"btn sec small\" type=\"button\" onclick=\"eliminarDojo('"+d.id+"')\">Eliminar</button></td></tr>"; }).join("") +
+    "</tbody></table></div>";
+}
+function vistaDojos(){
+  var estados = [];
+  state.dojos.forEach(function(d){ if(d.estado && estados.indexOf(d.estado)===-1) estados.push(d.estado); });
+  estados.sort();
+  return '' +
+  '<p class="muted">Administra las sedes afiliadas y sus senseis responsables</p>' +
+  '<div class="row"><input class="search" type="search" placeholder="Buscar dojo o sensei" value="'+esc(filtros.dojoBusqueda)+'" oninput="filtros.dojoBusqueda=this.value;actualizarDojos()">' +
+  '<button class="btn" type="button" onclick="abrirDojo()">Nuevo dojo</button></div>' +
+  '<div class="filters"><select onchange="filtros.dojoEstado=this.value;actualizarDojos()" aria-label="Filtrar por estado">' +
+    '<option value="">Todos los estados</option>' +
+    estados.map(function(e){ return '<option value="'+esc(e)+'"'+(filtros.dojoEstado===e?" selected":"")+'>'+esc(e)+'</option>'; }).join("") +
+  '</select></div>' +
+  '<div id="lista-dojos">' + listaDojosHTML() + '</div>';
+}
+function actualizarDojos(){ var el=document.getElementById("lista-dojos"); if(el) el.innerHTML = listaDojosHTML(); }
+function listaAlumnosHTML(){
+  var q = filtros.alumnoBusqueda.trim().toLowerCase();
+  var list = state.alumnos.filter(function(a){
+    if(filtros.alumnoDojo && a.dojoId !== filtros.alumnoDojo && a.afiliacion_dojo !== filtros.alumnoDojo) return false;
+    if(filtros.alumnoEstado && a.estado !== filtros.alumnoEstado) return false;
+    if(filtros.alumnoGrado && a.cinturon !== filtros.alumnoGrado) return false;
+    if(q && (a.nombre+" "+a.cedula).toLowerCase().indexOf(q) === -1) return false;
+    return true;
+  });
+  if(!list.length) return '<p class="vacio">No hay alumnos registrados todavía.</p>';
+  return '<div class="table-wrap"><table><thead><tr><th>Nombre</th><th>Cédula</th><th>Dojo</th><th>Cinturón</th><th>Estado</th><th></th></tr></thead><tbody>' +
+    list.map(function(a){
+      var badge = a.estado === "Activo"
+        ? '<span class="badge click" title="Pulsa para cambiar el estado" onclick="cambiarEstadoAlumno(\''+a.id+'\')">Activo</span>'
+        : '<span class="badge inactivo click" title="Pulsa para cambiar el estado" onclick="cambiarEstadoAlumno(\''+a.id+'\')">Inactivo</span>';
+      return "<tr><td>"+esc(a.nombre)+"</td><td>"+esc(a.cedula)+"</td><td>"+esc(nombreDojo(a.dojoId, a.afiliacion_dojo))+"</td><td>"+esc(a.cinturon)+"</td><td>"+badge+"</td><td><button class=\"btn sec small\" type=\"button\" onclick=\"eliminarAlumno('"+a.id+"')\">Eliminar</button></td></tr>";
+    }).join("") + "</tbody></table></div>";
+}
+function vistaAlumnos(){
+  return '' +
+  '<div class="row"><input class="search" type="search" placeholder="Buscar por nombre o cédula" value="'+esc(filtros.alumnoBusqueda)+'" oninput="filtros.alumnoBusqueda=this.value;actualizarAlumnos()">' +
+  '<button class="btn" type="button" onclick="abrirAlumno()">Nuevo alumno</button></div>' +
+  '<div class="filters">' +
+    '<select onchange="filtros.alumnoDojo=this.value;actualizarAlumnos()" aria-label="Filtrar por dojo"><option value="">Todos los dojos</option>' +
+      state.dojos.map(function(d){ return '<option value="'+d.id+'"'+(filtros.alumnoDojo===d.id?" selected":"")+'>'+esc(d.afiliacion+" — "+d.nombre)+'</option>'; }).join("") + '</select>' +
+    '<select onchange="filtros.alumnoEstado=this.value;actualizarAlumnos()" aria-label="Filtrar por estado"><option value="">Todos los estados</option><option'+(filtros.alumnoEstado==="Activo"?" selected":"")+'>Activo</option><option'+(filtros.alumnoEstado==="Inactivo"?" selected":"")+'>Inactivo</option></select>' +
+    '<select onchange="filtros.alumnoGrado=this.value;actualizarAlumnos()" aria-label="Filtrar por grado"><option value="">Todos los grados</option>' +
+      GRADOS.map(function(g){ return '<option'+(filtros.alumnoGrado===g?" selected":"")+'>'+g+'</option>'; }).join("") + '</select>' +
+  '</div>' +
+  '<div id="lista-alumnos">' + listaAlumnosHTML() + '</div>';
+}
+function actualizarAlumnos(){ var el=document.getElementById("lista-alumnos"); if(el) el.innerHTML = listaAlumnosHTML(); }
+function cambiarEstadoAlumno(id){
+  var a = alumnoPorId(id); if(!a) return;
+  a.estado = a.estado === "Activo" ? "Inactivo" : "Activo";
+  guardar(); render();
+}
+
+function listaExamenesHTML(){
+  if(!state.examenes.length){
+    return '<p class="vacio">No hay exámenes registrados todavía.</p><div class="row"><button class="btn" type="button" onclick="abrirExamen()">Registrar primer examen</button></div>';
+  }
+  var rows = state.examenes.slice().sort(function(a,b){ return a.fecha < b.fecha ? -1 : 1; });
+  return '<div class="table-wrap"><table><thead><tr><th>Alumno</th><th>Grado</th><th>Fecha</th><th>Dojo</th><th>Estado</th><th></th></tr></thead><tbody>' +
+    rows.map(function(e){ return "<tr><td>"+esc(nombreAlumno(e.alumnoId))+"</td><td>"+esc(e.grado)+"</td><td>"+fmtFecha(e.fecha)+"</td><td>"+esc(nombreDojo(e.dojoId))+"</td><td>"+esc(e.estado)+"</td><td><button class=\"btn sec small\" type=\"button\" onclick=\"eliminarExamen('"+e.id+"')\">Eliminar</button></td></tr>"; }).join("") +
+    "</tbody></table></div>";
+}
+function vistaExamenes(){
+  return '' +
+  '<div class="row">' +
+    '<button class="btn" type="button" onclick="abrirExamen()">Nuevo examen</button>' +
+    '<button class="btn sec" type="button" onclick="ir(\'afiliaciones\')">Ver afiliaciones</button>' +
+    '<button class="btn sec" type="button" onclick="abrirAlumno()">Registrar alumno</button>' +
+  '</div><div id="lista-examenes">' + listaExamenesHTML() + '</div>';
+}
+function listaAfiliacionesHTML(){
+  var q = filtros.afiliacionBusqueda.trim().toLowerCase();
+  var list = state.afiliaciones.filter(function(a){
+    if(filtros.afiliacionEstado && filtros.afiliacionEstado !== "Todas" && a.estado !== filtros.afiliacionEstado) return false;
+    if(filtros.afiliacionAnio && filtros.afiliacionAnio !== "Todos los años" && String(a.anio) !== String(filtros.afiliacionAnio)) return false;
+    if(q){
+      var texto = (nombreAlumno(a.alumnoId)+" "+nombreDojo(a.dojoId)).toLowerCase();
+      if(texto.indexOf(q) === -1) return false;
+    }
+    return true;
+  });
+  if(!state.alumnos.length) return '<p class="vacio">No hay afiliaciones registradas todavía.</p><p class="muted">Registra un alumno para comenzar.</p>';
+  if(!list.length) return '<p class="vacio">No hay afiliaciones registradas todavía.</p>';
+  return '<div class="table-wrap"><table><thead><tr><th>Alumno</th><th>Dojo</th><th>Año</th><th>Vencimiento</th><th>Estado</th><th></th></tr></thead><tbody>' +
+    list.map(function(a){ return "<tr><td>"+esc(nombreAlumno(a.alumnoId))+"</td><td>"+esc(nombreDojo(a.dojoId))+"</td><td>"+esc(a.anio)+"</td><td>"+fmtFecha(a.vencimiento)+"</td><td>"+esc(a.estado)+"</td><td><button class=\"btn sec small\" type=\"button\" onclick=\"eliminarAfiliacion('"+a.id+"')\">Eliminar</button></td></tr>"; }).join("") +
+    "</tbody></table></div>";
+}
+function vistaAfiliaciones(){
+  return '' +
+  '<div class="row"><button class="btn" type="button" onclick="abrirAfiliacion()">Registrar pago</button></div>' +
+  '<div class="filters">' +
+    '<select onchange="filtros.afiliacionEstado=this.value;actualizarAfiliaciones()" aria-label="Filtrar por estado"><option value="">Todas</option>' +
+      ["Vigente","Vencida","Por vencer"].map(function(e){ return '<option'+(filtros.afiliacionEstado===e?" selected":"")+'>'+e+'</option>'; }).join("") + '</select>' +
+    '<select onchange="filtros.afiliacionAnio=this.value;actualizarAfiliaciones()" aria-label="Filtrar por año"><option value="">Todos los años</option><option'+(filtros.afiliacionAnio==="2025"?" selected":"")+'>2025</option><option'+(filtros.afiliacionAnio==="2026"?" selected":"")+'>2026</option></select>' +
+    '<input class="search" type="search" placeholder="Buscar alumno o dojo" value="'+esc(filtros.afiliacionBusqueda)+'" oninput="filtros.afiliacionBusqueda=this.value;actualizarAfiliaciones()">' +
+  '</div>' +
+  '<div id="lista-afiliaciones">' + listaAfiliacionesHTML() + '</div>';
+}
+function actualizarAfiliaciones(){ var el=document.getElementById("lista-afiliaciones"); if(el) el.innerHTML = listaAfiliacionesHTML(); }
+function listaCompetenciasHTML(){
+  var list = state.competencias.filter(function(c){
+    if(filtros.compModalidad && filtros.compModalidad !== "Todas las modalidades" && c.modalidad !== filtros.compModalidad) return false;
+    if(filtros.compResultado && filtros.compResultado !== "Todos los resultados" && c.resultado !== filtros.compResultado) return false;
+    return true;
+  });
+  if(!list.length) return '<p class="vacio">No hay competencias registradas todavía.</p>';
+  return '<div class="table-wrap"><table><thead><tr><th>Evento</th><th>Fecha</th><th>Alumno</th><th>Modalidad</th><th>Categoría</th><th>Resultado</th><th></th></tr></thead><tbody>' +
+    list.map(function(c){ return "<tr><td>"+esc(c.evento)+"</td><td>"+fmtFecha(c.fecha)+"</td><td>"+esc(nombreAlumno(c.alumnoId))+"</td><td>"+esc(c.modalidad)+"</td><td>"+esc(c.categoria)+"</td><td>"+esc(c.resultado)+"</td><td><button class=\"btn sec small\" type=\"button\" onclick=\"eliminarCompetencia('"+c.id+"')\">Eliminar</button></td></tr>"; }).join("") +
+    "</tbody></table></div>";
+}
+function vistaCompetencias(){
+  var hoy = hoyISO();
+  var total = state.competencias.length;
+  var proximas = state.competencias.filter(function(c){ return c.fecha >= hoy; }).length;
+  var cats = {}; state.competencias.forEach(function(c){ if(c.categoria) cats[c.categoria]=1; });
+  var parts = {}; state.competencias.forEach(function(c){ if(c.alumnoId) parts[c.alumnoId]=1; });
+  return '' +
+  '<div class="row"><button class="btn" type="button" onclick="abrirCompetencia()">Nueva participación</button></div>' +
+  '<div class="panel"><h3>Resumen de competencias</h3><div class="cards">' +
+    '<div class="card"><h3>Total de competencias</h3><div class="num">'+total+'</div></div>' +
+    '<div class="card"><h3>Próximas</h3><div class="num">'+proximas+'</div></div>' +
+    '<div class="card"><h3>Categorías</h3><div class="num">'+Object.keys(cats).length+'</div></div>' +
+    '<div class="card"><h3>Participantes</h3><div class="num">'+Object.keys(parts).length+'</div></div>' +
+  '</div></div>' +
+  '<div class="filters">' +
+    '<select onchange="filtros.compModalidad=this.value;actualizarCompetencias()" aria-label="Filtrar por modalidad"><option value="">Todas las modalidades</option><option'+(filtros.compModalidad==="Kata"?" selected":"")+'>Kata</option><option'+(filtros.compModalidad==="Kumite"?" selected":"")+'>Kumite</option></select>' +
+    '<select onchange="filtros.compResultado=this.value;actualizarCompetencias()" aria-label="Filtrar por resultado"><option value="">Todos los resultados</option>' +
+      ["Oro","Plata","Bronce","Participación"].map(function(r){ return '<option'+(filtros.compResultado===r?" selected":"")+'>'+r+'</option>'; }).join("") + '</select>' +
+  '</div>' +
+  '<div id="lista-competencias">' + listaCompetenciasHTML() + '</div>';
+}
+function actualizarCompetencias(){ var el=document.getElementById("lista-competencias"); if(el) el.innerHTML = listaCompetenciasHTML(); }
+function vistaDatos(){
+  return '' +
+  '<div class="grid2">' +
+  '<div class="panel"><h3>Plantillas para los dojos</h3>' +
+    '<p class="muted">Cada dojo debe usar su número de afiliación en la columna <strong>afiliacion_dojo</strong>. Registra los dojos antes de importar los alumnos, para que cada alumno quede asociado a su dojo por ese número.</p>' +
+    '<div class="row">' +
+      '<button class="btn sec" type="button" onclick="descargarPlantillaDojos()">Plantilla de dojos</button>' +
+      '<button class="btn sec" type="button" onclick="descargarPlantillaAlumnos()">Plantilla de alumnos</button>' +
+      '<button class="btn" type="button" onclick="document.getElementById(\'input-csv\').click()">Importar CSV</button>' +
+    '</div></div>' +
+  '<div class="panel"><h3>Respaldo y diplomas</h3>' +
+    '<p class="muted">Conserva y traslada tus registros: exporta un respaldo en JSON y restáuralo en este u otro navegador. Las siglas se usan en los diplomas.</p>' +
+    '<p>Siglas actuales <strong>'+esc(state.siglas)+'</strong></p>' +
+    '<div class="row">' +
+      '<button class="btn sec" type="button" onclick="document.getElementById(\'input-json\').click()">Restaurar respaldo</button>' +
+      '<button class="btn sec" type="button" onclick="abrirSiglas()">Configurar siglas</button>' +
+    '</div></div>' +
+  '</div>' +
+  '<div class="panel"><h3>Respaldo</h3><div class="row">' +
+    '<button class="btn" type="button" onclick="exportarRespaldo()">Exportar respaldo</button>' +
+    '<button class="btn sec" type="button" onclick="document.getElementById(\'input-json\').click()">Importar respaldo</button>' +
+  '</div></div>' +
+  '<div class="danger-zone"><h3>Zona de peligro</h3>' +
+    '<p class="muted">Restablecer borra todos los dojos, alumnos, exámenes, afiliaciones y competencias guardados en este navegador. Las siglas vuelven a FED.</p>' +
+    '<button class="btn danger" type="button" onclick="restablecerDatos()">Restablecer datos</button>' +
+  '</div>';
+}
+
+/* ---------- FORMULARIOS (modales) ---------- */
+function abrirDojo(){
+  mostrarModal('<h3>Registrar dojo</h3><form onsubmit="guardarDojo(event)">' +
+    '<label for="f-dojo-nombre">Nombre del dojo</label><input id="f-dojo-nombre" required placeholder="Nombre del dojo">' +
+    '<label for="f-dojo-afiliacion">Número de afiliación</label><input id="f-dojo-afiliacion" required placeholder="000-000">' +
+    '<label for="f-dojo-sensei">Sensei responsable</label><input id="f-dojo-sensei" required placeholder="Nombre del sensei responsable">' +
+    '<label for="f-dojo-ciudad">Ciudad</label><input id="f-dojo-ciudad" required placeholder="Ciudad">' +
+    '<label for="f-dojo-estado">Estado</label><input id="f-dojo-estado" required placeholder="Estado">' +
+    '<div class="modal-actions"><button class="btn sec" type="button" onclick="cerrarModal()">Cancelar</button><button class="btn" type="submit">Guardar dojo</button></div></form>');
+  document.getElementById("f-dojo-nombre").focus();
+}
+function guardarDojo(ev){
+  ev.preventDefault();
+  var nombre=document.getElementById("f-dojo-nombre").value.trim();
+  var afiliacion=document.getElementById("f-dojo-afiliacion").value.trim();
+  var sensei=document.getElementById("f-dojo-sensei").value.trim();
+  var ciudad=document.getElementById("f-dojo-ciudad").value.trim();
+  var estado=document.getElementById("f-dojo-estado").value.trim();
+  if(!nombre||!afiliacion||!sensei||!ciudad||!estado) return;
+  if(dojoPorAfiliacion(afiliacion)){ aviso("Ya existe un dojo con ese número de afiliación."); return; }
+  state.dojos.push({id:uid(),nombre:nombre,afiliacion:afiliacion,sensei:sensei,ciudad:ciudad,estado:estado});
+  guardar(); cerrarModal(); render(); aviso("Dojo guardado.", true);
+}
+function eliminarDojo(id){
+  state.dojos = state.dojos.filter(function(d){ return d.id!==id; });
+  guardar(); render();
+}
+function abrirAlumno(){
+  if(!state.dojos.length){ aviso("Primero registra un dojo."); if(seccion!=="alumnos") ir("dojos"); return; }
+  var opciones = state.dojos.map(function(d){ return '<option value="'+esc(d.afiliacion)+'">'+esc(d.afiliacion+" — "+d.nombre)+'</option>'; }).join("");
+  mostrarModal('<h3>Registrar alumno</h3><form onsubmit="guardarAlumno(event)">' +
+    '<label for="f-al-dojo">Dojo</label><select id="f-al-dojo" required>'+opciones+'</select>' +
+    '<label for="f-al-nombre">Nombre</label><input id="f-al-nombre" required>' +
+    '<label for="f-al-cedula">Cédula</label><input id="f-al-cedula" required>' +
+    '<label for="f-al-nac">Fecha de nacimiento</label><input id="f-al-nac" type="date" required>' +
+    '<label for="f-al-rep">Representante</label><input id="f-al-rep" required>' +
+    '<label for="f-al-tel">Teléfono</label><input id="f-al-tel" required>' +
+    '<label for="f-al-cinturon">Cinturón</label><select id="f-al-cinturon" required>'+GRADOS.map(function(g){return "<option>"+g+"</option>";}).join("")+'</select>' +
+    '<div class="modal-actions"><button class="btn sec" type="button" onclick="cerrarModal()">Cancelar</button><button class="btn" type="submit">Guardar alumno</button></div></form>');
+}
+function guardarAlumno(ev){
+  ev.preventDefault();
+  var af=document.getElementById("f-al-dojo").value;
+  var d=dojoPorAfiliacion(af); if(!d) return;
+  var cedula=document.getElementById("f-al-cedula").value.trim();
+  if(state.alumnos.some(function(a){return a.cedula===cedula;})){ aviso("Ya existe un alumno con esa cédula."); return; }
+  state.alumnos.push({id:uid(),dojoId:d.id,afiliacion_dojo:af,
+    nombre:document.getElementById("f-al-nombre").value.trim(),cedula:cedula,
+    nacimiento:document.getElementById("f-al-nac").value,
+    representante:document.getElementById("f-al-rep").value.trim(),
+    telefono:document.getElementById("f-al-tel").value.trim(),
+    cinturon:document.getElementById("f-al-cinturon").value,estado:"Activo"});
+  guardar(); cerrarModal(); render(); aviso("Alumno guardado.", true);
+}
+function eliminarAlumno(id){
+  state.alumnos = state.alumnos.filter(function(a){ return a.id!==id; });
+  guardar(); render();
+}
+function abrirExamen(){
+  if(!state.alumnos.length){ aviso("Primero registra un alumno."); return; }
+  var alOpts = state.alumnos.map(function(a){ return '<option value="'+a.id+'">'+esc(a.nombre+" — "+a.cedula)+'</option>'; }).join("");
+  var djOpts = state.dojos.map(function(d){ return '<option value="'+d.id+'">'+esc(d.afiliacion+" — "+d.nombre)+'</option>'; }).join("");
+  mostrarModal('<h3>Registrar examen</h3><form onsubmit="guardarExamen(event)">' +
+    '<label for="f-ex-alumno">Alumno</label><select id="f-ex-alumno" required onchange="alCambiarAlumnoExamen(this)">'+alOpts+'</select>' +
+    '<label for="f-ex-grado">Grado</label><select id="f-ex-grado" required>'+GRADOS.map(function(g){return "<option>"+g+"</option>";}).join("")+'</select>' +
+    '<label for="f-ex-fecha">Fecha</label><input id="f-ex-fecha" type="date" required value="'+hoyISO()+'">' +
+    '<label for="f-ex-dojo">Dojo</label><select id="f-ex-dojo" required>'+djOpts+'</select>' +
+    '<label for="f-ex-estado">Estado</label><select id="f-ex-estado" required><option>Programado</option><option>Aprobado</option><option>Reprobado</option></select>' +
+    '<div class="modal-actions"><button class="btn sec" type="button" onclick="cerrarModal()">Cancelar</button><button class="btn" type="submit">Guardar examen</button></div></form>');
+  alCambiarAlumnoExamen(document.getElementById("f-ex-alumno"));
+}
+function alCambiarAlumnoExamen(sel){
+  var a = alumnoPorId(sel.value); var dj = document.getElementById("f-ex-dojo"); if(!a||!dj) return;
+  if(a.dojoId) dj.value = a.dojoId;
+}
+function guardarExamen(ev){
+  ev.preventDefault();
+  state.examenes.push({id:uid(),alumnoId:document.getElementById("f-ex-alumno").value,
+    grado:document.getElementById("f-ex-grado").value,fecha:document.getElementById("f-ex-fecha").value,
+    dojoId:document.getElementById("f-ex-dojo").value,estado:document.getElementById("f-ex-estado").value});
+  guardar(); cerrarModal(); render(); aviso("Examen guardado.", true);
+}
+function eliminarExamen(id){ state.examenes = state.examenes.filter(function(e){return e.id!==id;}); guardar(); render(); }
+function abrirAfiliacion(){
+  if(!state.alumnos.length){ aviso("Primero registra un alumno."); return; }
+  var alOpts = state.alumnos.map(function(a){ return '<option value="'+a.id+'">'+esc(a.nombre+" — "+a.cedula)+'</option>'; }).join("");
+  var djOpts = state.dojos.map(function(d){ return '<option value="'+d.id+'">'+esc(d.afiliacion+" — "+d.nombre)+'</option>'; }).join("");
+  mostrarModal('<h3>Registrar pago</h3><form onsubmit="guardarAfiliacion(event)">' +
+    '<label for="f-af-alumno">Alumno</label><select id="f-af-alumno" required onchange="alCambiarAlumnoAfiliacion(this)">'+alOpts+'</select>' +
+    '<label for="f-af-dojo">Dojo</label><select id="f-af-dojo" required>'+djOpts+'</select>' +
+    '<label for="f-af-anio">Año</label><select id="f-af-anio" required><option>2025</option><option selected>2026</option></select>' +
+    '<label for="f-af-venc">Vencimiento</label><input id="f-af-venc" type="date" required>' +
+    '<label for="f-af-estado">Estado</label><select id="f-af-estado" required><option>Vigente</option><option>Vencida</option><option>Por vencer</option></select>' +
+    '<div class="modal-actions"><button class="btn sec" type="button" onclick="cerrarModal()">Cancelar</button><button class="btn" type="submit">Guardar pago</button></div></form>');
+  alCambiarAlumnoAfiliacion(document.getElementById("f-af-alumno"));
+}
+function alCambiarAlumnoAfiliacion(sel){
+  var a = alumnoPorId(sel.value); var dj = document.getElementById("f-af-dojo"); if(!a||!dj) return;
+  if(a.dojoId) dj.value = a.dojoId;
+}
+function guardarAfiliacion(ev){
+  ev.preventDefault();
+  state.afiliaciones.push({id:uid(),alumnoId:document.getElementById("f-af-alumno").value,
+    dojoId:document.getElementById("f-af-dojo").value,anio:document.getElementById("f-af-anio").value,
+    vencimiento:document.getElementById("f-af-venc").value,estado:document.getElementById("f-af-estado").value});
+  guardar(); cerrarModal(); render(); aviso("Pago registrado.", true);
+}
+function eliminarAfiliacion(id){ state.afiliaciones = state.afiliaciones.filter(function(a){return a.id!==id;}); guardar(); render(); }
+function abrirCompetencia(){
+  if(!state.alumnos.length){ aviso("Primero registra un alumno."); return; }
+  var alOpts = state.alumnos.map(function(a){ return '<option value="'+a.id+'">'+esc(a.nombre+" — "+a.cedula)+'</option>'; }).join("");
+  mostrarModal('<h3>Nueva participación</h3><form onsubmit="guardarCompetencia(event)">' +
+    '<label for="f-co-evento">Evento</label><input id="f-co-evento" required>' +
+    '<label for="f-co-fecha">Fecha</label><input id="f-co-fecha" type="date" required value="'+hoyISO()+'">' +
+    '<label for="f-co-alumno">Alumno</label><select id="f-co-alumno" required>'+alOpts+'</select>' +
+    '<label for="f-co-modalidad">Modalidad</label><select id="f-co-modalidad" required><option>Kata</option><option>Kumite</option></select>' +
+    '<label for="f-co-categoria">Categoría</label><input id="f-co-categoria" required>' +
+    '<label for="f-co-resultado">Resultado</label><select id="f-co-resultado" required><option>Oro</option><option>Plata</option><option>Bronce</option><option>Participación</option></select>' +
+    '<div class="modal-actions"><button class="btn sec" type="button" onclick="cerrarModal()">Cancelar</button><button class="btn" type="submit">Guardar participación</button></div></form>');
+}
+function guardarCompetencia(ev){
+  ev.preventDefault();
+  state.competencias.push({id:uid(),evento:document.getElementById("f-co-evento").value.trim(),
+    fecha:document.getElementById("f-co-fecha").value,alumnoId:document.getElementById("f-co-alumno").value,
+    modalidad:document.getElementById("f-co-modalidad").value,categoria:document.getElementById("f-co-categoria").value.trim(),
+    resultado:document.getElementById("f-co-resultado").value});
+  guardar(); cerrarModal(); render(); aviso("Participación guardada.", true);
+}
+function eliminarCompetencia(id){ state.competencias = state.competencias.filter(function(c){return c.id!==id;}); guardar(); render(); }
+function abrirSiglas(){
+  mostrarModal('<h3>Configurar siglas</h3><form onsubmit="guardarSiglas(event)">' +
+    '<label for="f-siglas">Tres letras de la federación</label><input id="f-siglas" required placeholder="FED" value="'+esc(state.siglas)+'">' +
+    '<div class="modal-actions"><button class="btn sec" type="button" onclick="cerrarModal()">Cancelar</button><button class="btn" type="submit">Guardar</button></div></form>');
+}
+function guardarSiglas(ev){
+  ev.preventDefault();
+  var v = document.getElementById("f-siglas").value.trim();
+  if(!v) return;
+  state.siglas = v; guardar(); cerrarModal(); render(); aviso("Siglas guardadas.", true);
+}
+/* ---------- CSV / RESPALDO ---------- */
+function descargarPlantillaDojos(){ descargar("plantilla-dojos.csv", "﻿afiliacion,nombre,sensei,ciudad,estado\r\n", "text/csv;charset=utf-8"); }
+function descargarPlantillaAlumnos(){ descargar("plantilla-alumnos.csv", "﻿afiliacion_dojo,nombre,cedula,nacimiento,representante,telefono,cinturon\r\n", "text/csv;charset=utf-8"); }
+function parseLineaCSV(linea){
+  var out=[], cur="", enComillas=false;
+  for(var i=0;i<linea.length;i++){
+    var ch=linea[i];
+    if(enComillas){
+      if(ch==='"'){ if(linea[i+1]==='"'){ cur+='"'; i++; } else enComillas=false; }
+      else cur+=ch;
+    } else if(ch==='"'){ enComillas=true; }
+    else if(ch===","||ch===";"){ out.push(cur); cur=""; }
+    else cur+=ch;
+  }
+  out.push(cur); return out.map(function(v){return v.trim();});
+}
+function importarCSVTexto(texto){
+  var lineas = texto.replace(/^\uFEFF/, "").split(/\r\n|\n|\r/).filter(function(l){ return l.trim().length>0; });
+  if(lineas.length < 1){ aviso("El CSV está vacío."); return; }
+  var enc = parseLineaCSV(lineas[0]).map(function(h){ return h.toLowerCase().replace(/^\uFEFF/,""); });
+  var esAlumno = enc.indexOf("afiliacion_dojo") !== -1;
+  var esDojo = enc.indexOf("afiliacion") !== -1 && enc.indexOf("nombre") !== -1;
+  if(!esAlumno && !esDojo){ aviso("El CSV no tiene los encabezados esperados."); return; }
+  var idx = function(n){ return enc.indexOf(n); };
+  var importados=0, omitidos=0;
+  for(var r=1;r<lineas.length;r++){
+    var c = parseLineaCSV(lineas[r]);
+    if(esAlumno){
+      var af=c[idx("afiliacion_dojo")], ced=c[idx("cedula")];
+      var d=dojoPorAfiliacion(af);
+      if(!af||!ced||!d||state.alumnos.some(function(a){return a.cedula===ced;})){ omitidos++; continue; }
+      state.alumnos.push({id:uid(),dojoId:d.id,afiliacion_dojo:af,nombre:c[idx("nombre")]||"",cedula:ced,
+        nacimiento:c[idx("nacimiento")]||"",representante:c[idx("representante")]||"",telefono:c[idx("telefono")]||"",
+        cinturon:c[idx("cinturon")]||"Blanco",estado:"Activo"});
+      importados++;
+    } else {
+      var af2=c[idx("afiliacion")];
+      if(!af2||dojoPorAfiliacion(af2)){ omitidos++; continue; }
+      state.dojos.push({id:uid(),afiliacion:af2,nombre:c[idx("nombre")]||"",sensei:c[idx("sensei")]||"",
+        ciudad:c[idx("ciudad")]||"",estado:c[idx("estado")]||""});
+      importados++;
+    }
+  }
+  guardar(); render();
+  aviso("Se importaron "+importados+" registro(s). "+omitidos+" omitido(s) por duplicado o incompleto.", true);
+}
+function exportarRespaldo(){
+  descargar("registro-karate-respaldo.json", JSON.stringify(state, null, 2), "application/json");
+}
+function importarRespaldoTexto(texto){
+  try{
+    var d = JSON.parse(texto);
+    if(!d || typeof d !== "object") throw new Error("formato");
+    var base = estadoInicial();
+    if(Array.isArray(d.dojos)) base.dojos=d.dojos;
+    if(Array.isArray(d.alumnos)) base.alumnos=d.alumnos;
+    if(Array.isArray(d.examenes)) base.examenes=d.examenes;
+    if(Array.isArray(d.afiliaciones)) base.afiliaciones=d.afiliaciones;
+    if(Array.isArray(d.competencias)) base.competencias=d.competencias;
+    if(typeof d.siglas==="string" && d.siglas.trim()) base.siglas=d.siglas.trim();
+    state = base; guardar(); render(); aviso("Respaldo restaurado.", true);
+  }catch(e){ aviso("El archivo de respaldo no es válido."); }
+}
+function restablecerDatos(){
+  if(!confirm("¿Restablecer todos los datos? Se borrarán los dojos, alumnos, exámenes, afiliaciones y competencias. Esta acción no se puede deshacer.")) return;
+  state = estadoInicial(); guardar(); render(); aviso("Datos restablecidos.", true);
+}
+/* ---------- RENDER / INIT ---------- */
+function render(){
+  var nav = document.getElementById("nav");
+  nav.innerHTML = SECCIONES.map(function(s){
+    return '<button type="button" class="'+(seccion===s[0]?"active":"")+'" onclick="ir(\''+s[0]+'\')">'+s[1]+'</button>';
+  }).join("");
+  var titulos = {resumen:"Resumen",dojos:"Dojos",alumnos:"Alumnos",examenes:"Exámenes",afiliaciones:"Afiliaciones",competencias:"Competencias",datos:"Datos y ajustes"};
+  document.getElementById("page-title").textContent = titulos[seccion] || "Resumen";
+  var vistas = {resumen:vistaResumen,dojos:vistaDojos,alumnos:vistaAlumnos,examenes:vistaExamenes,afiliaciones:vistaAfiliaciones,competencias:vistaCompetencias,datos:vistaDatos};
+  document.getElementById("contenido").innerHTML = (vistas[seccion]||vistaResumen)();
+}
+document.getElementById("input-csv").addEventListener("change", function(ev){
+  var f = ev.target.files && ev.target.files[0]; if(!f) return;
+  var r = new FileReader();
+  r.onload = function(){ importarCSVTexto(String(r.result||"")); };
+  r.readAsText(f, "UTF-8"); ev.target.value = "";
+});
+document.getElementById("input-json").addEventListener("change", function(ev){
+  var f = ev.target.files && ev.target.files[0]; if(!f) return;
+  var r = new FileReader();
+  r.onload = function(){ importarRespaldoTexto(String(r.result||"")); };
+  r.readAsText(f, "UTF-8"); ev.target.value = "";
+});
+document.addEventListener("keydown", function(ev){ if(ev.key === "Escape") cerrarModal(); });
+render();
+</script>
+</body>
+</html>
