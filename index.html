@@ -591,8 +591,10 @@ function importarRespaldoTexto(texto){
   }catch(e){ aviso("El archivo de respaldo no es válido."); }
 }
 function restablecerDatos(){
-  if(!confirm("¿Restablecer todos los datos? Se borrarán los dojos, alumnos, exámenes, afiliaciones y competencias. Esta acción no se puede deshacer.")) return;
-  state = estadoInicial(); guardar(); render(); aviso("Datos restablecidos.", true);
+  mostrarModal('<h3>Restablecer datos</h3><p>¿Restablecer todos los datos? Se borrarán los dojos, alumnos, exámenes, afiliaciones y competencias. Esta acción no se puede deshacer.</p><div class="modal-actions"><button class="btn sec" type="button" onclick="cerrarModal()">Cancelar</button><button class="btn danger" type="button" onclick="confirmarRestablecer()">Sí, borrar todo</button></div>');
+}
+function confirmarRestablecer(){
+  state = estadoInicial(); guardar(); cerrarModal(); render(); aviso("Datos restablecidos.", true);
 }
 /* ---------- RENDER / INIT ---------- */
 function render(){
